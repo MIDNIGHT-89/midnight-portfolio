@@ -13,10 +13,107 @@
         canvas {
             display: block;
         }
+
+#fundo-coastal {
+    z-index: 0;
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(255, 183, 77, 0.75), transparent 42%),
+        linear-gradient(135deg, #e8b96f 0%, #f3dfbd 45%, #f7efe2 100%);
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    pointer-events: none;
+}
+
+body.coastal #fundo-coastal {
+    opacity: 1;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+        #nome-wrap {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    z-index: 2;
+}
+
+#nome {
+    margin: 0;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(42px, 8vw, 110px);
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.45),
+        3px 0 0 rgba(0, 255, 255, 0.55),
+        -3px 0 0 rgba(255, 0, 200, 0.45);
+}
+
+.linha-nome {
+    width: clamp(42px, 10vw, 150px);
+    height: 2px;
+}
+
+.linha-esquerda {
+    background: linear-gradient(to left, #ffffff, #00ffff, transparent);
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.8);
+}
+
+.linha-direita {
+    background: linear-gradient(to right, #ffffff, #ff00c8, transparent);
+    box-shadow: 0 0 12px rgba(255, 0, 200, 0.7);
+}
+    
+    #nome {
+    transition: color 1.2s ease, text-shadow 1.2s ease, letter-spacing 1.2s ease;
+}
+
+body.coastal #nome {
+    color: #4b3425;
+    letter-spacing: 0.22em;
+    text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.35),
+        3px 0 0 rgba(35, 92, 102, 0.45),
+        -3px 0 0 rgba(232, 185, 111, 0.65);
+}
+
+body.coastal .linha-esquerda {
+    background: linear-gradient(to left, #4b3425, #235c66, transparent);
+    box-shadow: 0 0 12px rgba(35, 92, 102, 0.55);
+}
+
+body.coastal .linha-direita {
+    background: linear-gradient(to right, #4b3425, #e8b96f, transparent);
+    box-shadow: 0 0 12px rgba(232, 185, 111, 0.75);
+}
+
     </style>
 </head>
 <body>
     <canvas id="tela"></canvas>
+    <div id="fundo-coastal"></div>
+
+    <div id="nome-wrap">
+    <span class="linha-nome linha-esquerda"></span>
+    <h1 id="nome">MIDNIGHT</h1>
+    <span class="linha-nome linha-direita"></span>
+</div>
+
 
     <script>
         const canvas = document.getElementById("tela");
@@ -45,7 +142,21 @@
             ultimoMouseY = evento.clientY;
         });
 
+        const nomeWrap = document.getElementById("nome-wrap");
+        nomeWrap.addEventListener("click", function () {
+    document.body.classList.toggle("coastal");
+
+    const modoCoastal = document.body.classList.contains("coastal");
+    const paleta = modoCoastal ? coresCoastal : cores;
+
+    for (const esporo of esporos) {
+        esporo.cor = paleta[Math.floor(Math.random() * paleta.length)];
+    }
+});
+    let nomeX = 0;
+    let nomeY = 0;
         const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
+        const coresCoastal = ["#17444d", "#235c66", "#8a5a2b", "#b7793f", "#3f7d84"];
         const esporos = [];
 
         // Faz mais esporos nascerem perto das bordas e dos cantos,
@@ -129,9 +240,17 @@
             }
 
             ctx.globalAlpha = 1;
-            mouseVelocidadeX *= 0.85;
-            mouseVelocidadeY *= 0.85;
-            requestAnimationFrame(desenhar);
+mouseVelocidadeX *= 0.85;
+mouseVelocidadeY *= 0.85;
+
+const alvoNomeX = mouseX < 0 ? 0 : (mouseX / canvas.width - 0.5) * 22;
+const alvoNomeY = mouseY < 0 ? 0 : (mouseY / canvas.height - 0.5) * 14;
+nomeX += (alvoNomeX - nomeX) * 0.06;
+nomeY += (alvoNomeY - nomeY) * 0.06;
+
+nomeWrap.style.transform = `translate(calc(-50% + ${nomeX}px), calc(-50% + ${nomeY}px)) perspective(900px) rotateY(${nomeX * 0.25}deg) rotateX(${-nomeY * 0.25}deg)`;
+
+requestAnimationFrame(desenhar);
         }
 
         requestAnimationFrame(desenhar);
