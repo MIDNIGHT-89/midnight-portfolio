@@ -2,182 +2,601 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Esporos Dançantes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIDNIGHT — Portfólio</title>
     <style>
-        body {
-            margin: 0;
-            background: #000000;
-            overflow-x: hidden;
-            min-height: 320vh;
+        /* =====================================================
+           1. BASE DA TELA
+           Fundo preto puro, sem scroll. A cena é fixa.
+        ===================================================== */
+        * {
+            box-sizing: border-box;
         }
 
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #000000;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Fundo quente do modo Coastal. */
+        #fundo-coastal {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(255, 183, 77, 0.75), transparent 42%),
+                linear-gradient(135deg, #e8b96f 0%, #f3dfbd 45%, #f7efe2 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.6s ease;
+        }
+
+        body.coastal #fundo-coastal {
+            opacity: 1;
+        }
+
+        /* Ao abrir Projetos, voltamos para o fundo escuro. */
+        body.projetos-aberto #fundo-coastal {
+            opacity: 0;
+        }
+
+        /* Canvas onde os esporos são desenhados. */
         canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* =====================================================
+           2. NOME MIDNIGHT
+           Branco/cyberpunk no escuro, marrom/teal no Coastal.
+        ===================================================== */
+        #nome-wrap {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.8s ease;
+        }
+
+        body.projetos-aberto #nome-wrap {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #nome {
+            margin: 0;
+            color: #ffffff;
+            font-size: clamp(42px, 8vw, 110px);
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            text-shadow:
+                0 0 18px rgba(255, 255, 255, 0.45),
+                3px 0 0 rgba(0, 255, 255, 0.55),
+                -3px 0 0 rgba(255, 0, 200, 0.45);
+            transition: color 1.2s ease, text-shadow 1.2s ease, letter-spacing 1.2s ease;
+        }
+
+        body.coastal #nome {
+            color: #4b3425;
+            letter-spacing: 0.22em;
+            text-shadow:
+                0 0 18px rgba(255, 255, 255, 0.35),
+                3px 0 0 rgba(35, 92, 102, 0.45),
+                -3px 0 0 rgba(232, 185, 111, 0.65);
+        }
+
+        .linha-nome {
+            width: clamp(42px, 10vw, 150px);
+            height: 2px;
+        }
+
+        .linha-esquerda {
+            background: linear-gradient(to left, #ffffff, #00ffff, transparent);
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.8);
+        }
+
+        .linha-direita {
+            background: linear-gradient(to right, #ffffff, #ff00c8, transparent);
+            box-shadow: 0 0 12px rgba(255, 0, 200, 0.7);
+        }
+
+        body.coastal .linha-esquerda {
+            background: linear-gradient(to left, #4b3425, #235c66, transparent);
+            box-shadow: 0 0 12px rgba(35, 92, 102, 0.55);
+        }
+
+        body.coastal .linha-direita {
+            background: linear-gradient(to right, #4b3425, #e8b96f, transparent);
+            box-shadow: 0 0 12px rgba(232, 185, 111, 0.75);
+        }
+
+        /* =====================================================
+           3. JANELINHAS FLUTUANTES: PROJETOS / SOBRE MIM
+           Vidro fosco, brilho atravessando e levante no hover.
+        ===================================================== */
+        #menu-flutuante {
+            position: fixed;
+            left: 50%;
+            top: calc(50% + 118px);
+            z-index: 3;
+            display: flex;
+            gap: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 34px);
+            transition: opacity 1s ease 0.35s, transform 1s ease 0.35s;
+        }
+
+        body.coastal #menu-flutuante {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+
+        body.projetos-aberto #menu-flutuante {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 34px);
+            transition-delay: 0s;
+        }
+
+        .janela-flutuante {
+            position: relative;
+            width: min(300px, 38vw);
+            padding: 26px 28px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.14));
+            box-shadow: 0 24px 60px rgba(75, 52, 37, 0.22);
+            backdrop-filter: blur(16px);
+            color: #4b3425;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease;
+        }
+
+        .janela-flutuante::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55), transparent 55%);
+            transform: translateX(-120%);
+            transition: transform 0.8s ease;
+        }
+
+        .janela-flutuante:hover {
+            transform: translateY(-10px) rotate(-0.6deg);
+            border-color: rgba(35, 92, 102, 0.55);
+            box-shadow: 0 34px 80px rgba(75, 52, 37, 0.3);
+        }
+
+        .janela-flutuante:hover::before {
+            transform: translateX(120%);
+        }
+
+        .janela-flutuante strong {
+            display: block;
+            font-size: clamp(28px, 4vw, 44px);
+            letter-spacing: 0.04em;
+        }
+
+        .janela-flutuante small {
+            display: block;
+            margin-top: 10px;
+            color: rgba(75, 52, 37, 0.78);
+            font-size: 15px;
+            line-height: 1.45;
+        }
+
+        .janela-seta {
+            position: absolute;
+            right: 24px;
+            bottom: 20px;
+            color: #235c66;
+            font-size: 28px;
+            transition: transform 0.45s ease;
+        }
+
+        .janela-flutuante:hover .janela-seta {
+            transform: translateX(8px);
+        }
+
+        /* =====================================================
+           4. TELA DE PROJETOS
+           Fundo escuro com esporos + card do Coastal à direita.
+        ===================================================== */
+        #tela-projetos {
+            position: fixed;
+            inset: 0;
+            z-index: 4;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        body.projetos-aberto #tela-projetos {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .projetos-cabecalho {
+            position: absolute;
+            left: clamp(28px, 7vw, 110px);
+            top: 50%;
+            width: min(460px, 42vw);
+            color: #ffffff;
+            transform: translateY(-50%);
+        }
+
+        .projetos-cabecalho span {
+            color: #b7ff6a;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.34em;
+        }
+
+        .projetos-cabecalho h2 {
+            margin: 14px 0 18px;
+            font-size: clamp(52px, 8vw, 112px);
+            line-height: 0.95;
+            letter-spacing: 0.04em;
+            text-shadow: 0 0 28px rgba(183, 255, 106, 0.28);
+        }
+
+        .projetos-cabecalho p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: clamp(16px, 1.6vw, 20px);
+            line-height: 1.65;
+        }
+
+        #voltar-menu {
+            margin-top: 34px;
+            padding: 13px 20px;
+            border: 1px solid rgba(183, 255, 106, 0.55);
+            border-radius: 999px;
+            background: rgba(183, 255, 106, 0.08);
+            color: #d8ff8a;
+            font: inherit;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: transform 0.35s ease, background 0.35s ease;
+        }
+
+        #voltar-menu:hover {
+            transform: translateY(-3px);
+            background: rgba(183, 255, 106, 0.16);
+        }
+
+        /* Card do projeto, no mesmo espírito das janelinhas. */
+        #card-coastal {
+            position: absolute;
+            right: clamp(28px, 7vw, 110px);
+            top: 50%;
+            width: min(380px, 36vw);
+            padding: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+            box-shadow: 0 34px 90px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(18px);
+            color: #ffffff;
+            text-align: left;
+            cursor: pointer;
+            transform: translateY(-42%) rotate(1.2deg);
+            transition: transform 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
+        }
+
+        body.projetos-aberto #card-coastal {
+            transform: translateY(-50%) rotate(0deg);
+        }
+
+        #card-coastal:hover {
+            transform: translateY(-52%) rotate(-0.6deg) scale(1.02);
+            border-color: rgba(232, 185, 111, 0.75);
+            box-shadow: 0 44px 110px rgba(0, 0, 0, 0.55);
+        }
+
+        #card-coastal img {
+            display: block;
+            width: 100%;
+            height: min(46vh, 430px);
+            border-radius: 20px;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        .card-coastal-texto {
+            padding: 20px 6px 8px;
+        }
+
+        .card-coastal-texto span {
+            color: #e8b96f;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.3em;
+        }
+
+        .card-coastal-texto strong {
+            display: block;
+            margin-top: 8px;
+            font-size: clamp(30px, 4vw, 48px);
+            letter-spacing: 0.05em;
+        }
+
+        .card-coastal-texto small {
+            display: block;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+           5. APRESENTAÇÃO DO COASTAL DREAMS
+           Clique no card libera o scroll: respiro, descrição,
+           respiro, arte com laterais editoriais.
+        ===================================================== */
+        body.apresentacao-coastal {
+            height: auto;
+            min-height: 340vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body.apresentacao-coastal #fundo-coastal {
+            opacity: 1;
+        }
+
+        body.apresentacao-coastal #nome-wrap,
+        body.apresentacao-coastal #menu-flutuante,
+        body.apresentacao-coastal #tela-projetos {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #descricao-coastal,
+        #projeto-coastal,
+        #lateral-esquerda,
+        #lateral-direita,
+        #voltar-projetos {
+            display: none;
+        }
+
+        body.apresentacao-coastal #descricao-coastal,
+        body.apresentacao-coastal #projeto-coastal,
+        body.apresentacao-coastal #lateral-esquerda,
+        body.apresentacao-coastal #lateral-direita,
+        body.apresentacao-coastal #voltar-projetos {
             display: block;
         }
 
-#fundo-coastal {
-    z-index: 0;
-    position: fixed;
-    inset: 0;
-    background:
-        radial-gradient(circle at 18% 12%, rgba(255, 183, 77, 0.75), transparent 42%),
-        linear-gradient(135deg, #e8b96f 0%, #f3dfbd 45%, #f7efe2 100%);
-    opacity: 0;
-    transition: opacity 1.6s ease;
-    pointer-events: none;
-}
+        #voltar-projetos {
+            position: fixed;
+            left: 28px;
+            top: 28px;
+            z-index: 6;
+            padding: 12px 18px;
+            border: 1px solid rgba(35, 92, 102, 0.45);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.38);
+            backdrop-filter: blur(14px);
+            color: #235c66;
+            font: inherit;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+        }
 
-body.coastal #fundo-coastal {
-    opacity: 1;
-}
+        #descricao-coastal {
+            position: fixed;
+            left: 50%;
+            top: 54%;
+            z-index: 2;
+            width: min(760px, 88vw);
+            color: #4b3425;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -38%);
+        }
 
-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-}
+        #descricao-coastal span {
+            color: #235c66;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.28em;
+        }
 
-        #nome-wrap {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    transform: translate(-50%, -50%);
-    pointer-events: auto;
-    cursor: pointer;
-    user-select: none;
-    z-index: 2;
-    
-}
+        #descricao-coastal h2 {
+            margin: 8px 0 18px;
+            font-size: clamp(34px, 6vw, 64px);
+            letter-spacing: 0.08em;
+        }
 
-#nome {
-    margin: 0;
-    color: #ffffff;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: clamp(42px, 8vw, 110px);
-    font-weight: 900;
-    letter-spacing: 0.18em;
-    text-shadow:
-        0 0 18px rgba(255, 255, 255, 0.45),
-        3px 0 0 rgba(0, 255, 255, 0.55),
-        -3px 0 0 rgba(255, 0, 200, 0.45);
-}
+        #descricao-coastal p {
+            margin: 0 0 14px;
+            font-size: clamp(15px, 1.6vw, 19px);
+            line-height: 1.65;
+        }
 
-.linha-nome {
-    width: clamp(42px, 10vw, 150px);
-    height: 2px;
-}
+        #projeto-coastal {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            z-index: 2;
+            width: min(460px, 84vw);
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -42%) scale(0.92);
+        }
 
-.linha-esquerda {
-    background: linear-gradient(to left, #ffffff, #00ffff, transparent);
-    box-shadow: 0 0 12px rgba(0, 255, 255, 0.8);
-}
+        #projeto-coastal img {
+            display: block;
+            width: 100%;
+            max-height: 58vh;
+            object-fit: contain;
+            box-shadow: 0 30px 80px rgba(75, 52, 37, 0.35);
+        }
 
-.linha-direita {
-    background: linear-gradient(to right, #ffffff, #ff00c8, transparent);
-    box-shadow: 0 0 12px rgba(255, 0, 200, 0.7);
-}
-    
-    #nome {
-    transition: color 1.2s ease, text-shadow 1.2s ease, letter-spacing 1.2s ease;
-}
+        .legenda-projeto {
+            margin-top: 18px;
+            color: #4b3425;
+            text-align: center;
+        }
 
-body.coastal #nome {
-    color: #4b3425;
-    letter-spacing: 0.22em;
-    text-shadow:
-        0 0 18px rgba(255, 255, 255, 0.35),
-        3px 0 0 rgba(35, 92, 102, 0.45),
-        -3px 0 0 rgba(232, 185, 111, 0.65);
-}
+        .legenda-projeto span {
+            color: #235c66;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.28em;
+        }
 
-body.coastal .linha-esquerda {
-    background: linear-gradient(to left, #4b3425, #235c66, transparent);
-    box-shadow: 0 0 12px rgba(35, 92, 102, 0.55);
-}
+        .legenda-projeto p {
+            margin: 6px 0 0;
+            color: #235c66;
+            font-size: 16px;
+        }
 
-body.coastal .linha-direita {
-    background: linear-gradient(to right, #4b3425, #e8b96f, transparent);
-    box-shadow: 0 0 12px rgba(232, 185, 111, 0.75);
-}
+        #lateral-esquerda,
+        #lateral-direita {
+            position: fixed;
+            top: 50%;
+            z-index: 2;
+            color: #235c66;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.34em;
+            writing-mode: vertical-rl;
+            opacity: 0;
+            pointer-events: none;
+        }
 
-#projeto-coastal {
-    position: fixed;
-    left: 50%;
-    top: 54%;
-    z-index: 1;
-    width: min(520px, 86vw);
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, -38%) scale(0.92);
-}
+        #lateral-esquerda {
+            left: 34px;
+            transform: translateY(-50%) rotate(180deg);
+        }
 
-#projeto-coastal img {
-    display: block;
-    width: 100%;
-    max-height: 68vh;
-    object-fit: contain;
-    box-shadow: 0 30px 80px rgba(75, 52, 37, 0.35);
-}
+        #lateral-direita {
+            right: 34px;
+            transform: translateY(-50%);
+        }
 
-.legenda-projeto {
-    margin-top: 18px;
-    color: #4b3425;
-    text-align: center;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.legenda-projeto span {
-    color: #235c66;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.28em;
-}
-
-.legenda-projeto h2 {
-    margin: 6px 0 4px;
-    font-size: clamp(28px, 5vw, 52px);
-    letter-spacing: 0.08em;
-}
-
-.legenda-projeto p {
-    margin: 0;
-    color: #235c66;
-    font-size: 16px;
-}
-
+        #lateral-esquerda::after,
+        #lateral-direita::after {
+            content: "";
+            display: block;
+            width: 1px;
+            height: 120px;
+            margin: 22px auto 0;
+            background: linear-gradient(to bottom, #235c66, transparent);
+        }
     </style>
 </head>
 <body>
-    <canvas id="tela"></canvas>
+    <!-- Fundo Coastal e canvas dos esporos -->
     <div id="fundo-coastal"></div>
+    <canvas id="tela"></canvas>
+
+    <!-- Nome principal -->
     <div id="nome-wrap">
+        <span class="linha-nome linha-esquerda"></span>
+        <h1 id="nome">MIDNIGHT</h1>
+        <span class="linha-nome linha-direita"></span>
+    </div>
 
-    <span class="linha-nome linha-esquerda"></span>
-    <h1 id="nome">MIDNIGHT</h1>
-    <span class="linha-nome linha-direita"></span>
-</div>
+    <!-- Janelinhas flutuantes -->
+    <nav id="menu-flutuante">
+        <button id="abrir-projetos" class="janela-flutuante" type="button">
+            <strong>Projetos</strong>
+            <small>Artes, experimentos, projetos e mundos visuais.</small>
+            <span class="janela-seta">→</span>
+        </button>
 
-<section id="projeto-coastal">
-    <img src="COASTAL_DREAMS.jpg" alt="Arte Coastal Dreams">
-    <div class="legenda-projeto">
+        <button id="abrir-sobre" class="janela-flutuante" type="button">
+            <strong>Sobre mim</strong>
+            <small>Quem é o Midnight por trás destes projetos.</small>
+            <span class="janela-seta">→</span>
+        </button>
+    </nav>
+
+    <!-- Tela escura de projetos -->
+    <section id="tela-projetos" aria-label="Projetos">
+        <div class="projetos-cabecalho">
+            <span>MIDNIGHT — ARQUIVO VISUAL</span>
+            <h2>Projetos</h2>
+            <p>Artes, experimentos, projetos e mundos visuais. Escolha uma janela para entrar.</p>
+            <button id="voltar-menu" type="button">← Voltar</button>
+        </div>
+
+        <button id="card-coastal" type="button">
+            <img src="COASTAL_DREAMS.jpg" alt="Prévia da arte Coastal Dreams">
+            <span class="card-coastal-texto">
+                <span>FIELD NOTES — EDITION 1</span>
+                <strong>COASTAL DREAMS</strong>
+                <small>Somewhere between dreams and sunshine.</small>
+            </span>
+        </button>
+    </section>
+
+    <!-- Apresentação completa do Coastal Dreams -->
+    <button id="voltar-projetos" type="button">← Projetos</button>
+
+    <section id="projeto-coastal">
+        <img src="COASTAL_DREAMS.jpg" alt="Arte Coastal Dreams">
+        <div class="legenda-projeto">
+            <span>FIELD NOTES — EDITION 1</span>
+            <p>Somewhere between dreams and sunshine.</p>
+        </div>
+    </section>
+    <section id="descricao-coastal">
         <span>FIELD NOTES — EDITION 1</span>
         <h2>COASTAL DREAMS</h2>
-        <p>Somewhere between dreams and sunshine.</p>
-    </div>
-</section>
+        <p>Uma composição editorial inspirada na beleza dos dias ensolarados à beira-mar. <strong>Coastal Dreams</strong> explora a conexão entre fotografia, tipografia e memória, criando uma atmosfera que remete à liberdade, à tranquilidade e à nostalgia dos momentos vividos durante o verão.</p>
+        <p>A composição utiliza recortes fotográficos em uma estrutura geométrica, combinados com tons quentes de areia, dourado e marrom. A tipografia expressiva e os elementos textuais complementam a narrativa visual, transmitindo a sensação de um instante congelado entre a luz do sol e a imensidão do oceano.</p>
+        <p>Mais do que representar uma paisagem costeira, o projeto busca traduzir uma sensação: aquela vontade de desacelerar, sentir a brisa do mar e guardar para sempre os pequenos momentos que fazem a vida parecer extraordinária.</p>
+    </section>
+
+    <aside id="lateral-esquerda">SOMEWHERE BETWEEN DREAMS AND SUNSHINE</aside>
+    <aside id="lateral-direita">FIELD NOTES — 01.12.2026 — EDITION 1</aside>
 
     <script>
+        // =====================================================
+        // 1. ELEMENTOS DA TELA
+        // =====================================================
         const canvas = document.getElementById("tela");
         const ctx = canvas.getContext("2d");
+        const nomeWrap = document.getElementById("nome-wrap");
+        const abrirProjetos = document.getElementById("abrir-projetos");
+        const voltarMenu = document.getElementById("voltar-menu");
+        const cardCoastal = document.getElementById("card-coastal");
+        const voltarProjetos = document.getElementById("voltar-projetos");
+        const descricaoCoastal = document.getElementById("descricao-coastal");
+        const projetoCoastal = document.getElementById("projeto-coastal");
+        const lateralEsquerda = document.getElementById("lateral-esquerda");
+        const lateralDireita = document.getElementById("lateral-direita");
 
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        // Posição e velocidade do mouse, para ele virar corrente de ar.
+        // =====================================================
+        // 2. MOUSE COMO CORRENTE DE AR
+        // =====================================================
         let mouseX = -9999;
         let mouseY = -9999;
         let ultimoMouseX = null;
@@ -197,40 +616,9 @@ body.coastal .linha-direita {
             ultimoMouseY = evento.clientY;
         });
 
-        const nomeWrap = document.getElementById("nome-wrap");
-        const projetoCoastal = document.getElementById("projeto-coastal");
-let progressoScroll = 0;
-let modoCoastalAtual = false;
-
-function aplicarModoCoastal(modoCoastal) {
-    if (modoCoastal === modoCoastalAtual) return;
-
-    modoCoastalAtual = modoCoastal;
-    document.body.classList.toggle("coastal", modoCoastal);
-
-    const paleta = modoCoastal ? coresCoastal : cores;
-    for (const esporo of esporos) {
-        esporo.cor = paleta[Math.floor(Math.random() * paleta.length)];
-    }
-}
-
-window.addEventListener("scroll", function () {
-    const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
-    progressoScroll = alturaRolavel > 0 ? window.scrollY / alturaRolavel : 0;
-    aplicarModoCoastal(progressoScroll > 0.12);
-});
-        nomeWrap.addEventListener("click", function () {
-    document.body.classList.toggle("coastal");
-
-    const modoCoastal = document.body.classList.contains("coastal");
-    const paleta = modoCoastal ? coresCoastal : cores;
-
-    for (const esporo of esporos) {
-        esporo.cor = paleta[Math.floor(Math.random() * paleta.length)];
-    }
-});
-    let nomeX = 0;
-    let nomeY = 0;
+        // =====================================================
+        // 3. ESPOROS
+        // =====================================================
         const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
         const coresCoastal = ["#17444d", "#235c66", "#8a5a2b", "#b7793f", "#3f7d84"];
         const esporos = [];
@@ -258,6 +646,73 @@ window.addEventListener("scroll", function () {
             });
         }
 
+        function trocarPaleta(paleta) {
+            for (const esporo of esporos) {
+                esporo.cor = paleta[Math.floor(Math.random() * paleta.length)];
+            }
+        }
+
+        // =====================================================
+        // 4. NAVEGAÇÃO ENTRE AS TELAS
+        // Preto -> Coastal -> Projetos escuros -> volta ao Coastal.
+        // =====================================================
+        let modoCoastalAtual = false;
+
+        function aplicarModoCoastal(modoCoastal) {
+            if (modoCoastal === modoCoastalAtual) return;
+
+            modoCoastalAtual = modoCoastal;
+            document.body.classList.toggle("coastal", modoCoastal);
+            trocarPaleta(modoCoastal ? coresCoastal : cores);
+        }
+
+        nomeWrap.addEventListener("click", function () {
+            aplicarModoCoastal(true);
+        });
+
+        abrirProjetos.addEventListener("click", function () {
+            document.body.classList.add("projetos-aberto");
+            trocarPaleta(cores);
+        });
+
+        voltarMenu.addEventListener("click", function () {
+            document.body.classList.remove("projetos-aberto");
+            trocarPaleta(coresCoastal);
+        });
+
+        let progressoApresentacao = 0;
+
+        cardCoastal.addEventListener("click", function () {
+            document.body.classList.remove("projetos-aberto");
+            document.body.classList.add("apresentacao-coastal");
+            trocarPaleta(coresCoastal);
+            window.scrollTo(0, 0);
+            progressoApresentacao = 0;
+        });
+
+        voltarProjetos.addEventListener("click", function () {
+            document.body.classList.remove("apresentacao-coastal");
+            document.body.classList.add("projetos-aberto");
+            trocarPaleta(cores);
+            window.scrollTo(0, 0);
+            progressoApresentacao = 0;
+        });
+
+        window.addEventListener("scroll", function () {
+            if (!document.body.classList.contains("apresentacao-coastal")) return;
+            const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
+            progressoApresentacao = alturaRolavel > 0 ? window.scrollY / alturaRolavel : 0;
+        });
+
+        // =====================================================
+        // 5. MOVIMENTO SUAVE DO NOME
+        // =====================================================
+        let nomeX = 0;
+        let nomeY = 0;
+
+        // =====================================================
+        // 6. DESENHO DOS ESPOROS
+        // =====================================================
         function desenhar(tempo) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -316,23 +771,29 @@ window.addEventListener("scroll", function () {
             }
 
             ctx.globalAlpha = 1;
-mouseVelocidadeX *= 0.85;
-mouseVelocidadeY *= 0.85;
+            mouseVelocidadeX *= 0.85;
+            mouseVelocidadeY *= 0.85;
 
-const alvoNomeX = mouseX < 0 ? 0 : (mouseX / canvas.width - 0.5) * 22;
-const alvoNomeY = mouseY < 0 ? 0 : (mouseY / canvas.height - 0.5) * 14;
-nomeX += (alvoNomeX - nomeX) * 0.06;
-nomeY += (alvoNomeY - nomeY) * 0.06;
+            // O nome acompanha o mouse de leve, com inclinação 3D.
+            const alvoNomeX = mouseX < 0 ? 0 : (mouseX / canvas.width - 0.5) * 22;
+            const alvoNomeY = mouseY < 0 ? 0 : (mouseY / canvas.height - 0.5) * 14;
+            nomeX += (alvoNomeX - nomeX) * 0.06;
+            nomeY += (alvoNomeY - nomeY) * 0.06;
+            nomeWrap.style.transform = `translate(calc(-50% + ${nomeX}px), calc(-50% + ${nomeY}px)) perspective(900px) rotateY(${nomeX * 0.25}deg) rotateX(${-nomeY * 0.25}deg)`;
 
-const subidaNome = progressoScroll * 36;
-const escalaNome = 1 - progressoScroll * 0.42;
-nomeWrap.style.transform = `translate(calc(-50% + ${nomeX}px), calc(-50% + ${nomeY}px - ${subidaNome}vh)) perspective(900px) rotateY(${nomeX * 0.25}deg) rotateX(${-nomeY * 0.25}deg) scale(${escalaNome})`;
+            // Sequência da apresentação: descrição primeiro, arte depois.
+            const entradaDescricao = Math.max(0, Math.min(1, (progressoApresentacao - 0.12) / 0.2));
+            const saidaDescricao = Math.max(0, Math.min(1, (progressoApresentacao - 0.52) / 0.16));
+            descricaoCoastal.style.opacity = entradaDescricao * (1 - saidaDescricao);
+            descricaoCoastal.style.transform = `translate(-50%, calc(-38% + ${(1 - entradaDescricao) * 70 - saidaDescricao * 70}px))`;
 
-const entradaProjeto = Math.max(0, Math.min(1, (progressoScroll - 0.25) / 0.45));
-projetoCoastal.style.opacity = entradaProjeto;
-projetoCoastal.style.transform = `translate(-50%, calc(-38% + ${(1 - entradaProjeto) * 90}px)) scale(${0.92 + entradaProjeto * 0.08})`;
+            const entradaProjeto = Math.max(0, Math.min(1, (progressoApresentacao - 0.72) / 0.23));
+            projetoCoastal.style.opacity = entradaProjeto;
+            projetoCoastal.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaProjeto) * 90}px)) scale(${0.92 + entradaProjeto * 0.08})`;
+            lateralEsquerda.style.opacity = entradaProjeto * 0.85;
+            lateralDireita.style.opacity = entradaProjeto * 0.85;
 
-requestAnimationFrame(desenhar);
+            requestAnimationFrame(desenhar);
         }
 
         requestAnimationFrame(desenhar);
