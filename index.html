@@ -44,11 +44,16 @@
 
 const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
 const esporos = [];
+function posicaoPertoDasBordas(tamanho) {
+    const sorteio = Math.random() * 2 - 1;
+    const distancia = Math.sign(sorteio) * Math.pow(Math.abs(sorteio), 0.55);
+    return tamanho / 2 + distancia * tamanho / 2;
+}
 
 for (let i = 0; i < 150; i++) {
     esporos.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: posicaoPertoDasBordas(canvas.width),
+        y: posicaoPertoDasBordas(canvas.height),
         raioBase: 1.5 + Math.random() * 3.5,
         velocidadeX: -0.25 + Math.random() * 0.5,
         velocidadeY: -0.35 + Math.random() * 0.5,
@@ -65,8 +70,14 @@ function desenhar(tempo) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
 for (const esporo of esporos) {
-    esporo.x += esporo.velocidadeX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18;
-    esporo.y += esporo.velocidadeY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12;
+    const distanciaCentroX = (esporo.x - canvas.width / 2) / (canvas.width / 2);
+const distanciaCentroY = (esporo.y - canvas.height / 2) / (canvas.height / 2);
+const forcaCurva = Math.min(1, Math.hypot(distanciaCentroX, distanciaCentroY)) * 0.14;
+const correnteX = -distanciaCentroY * forcaCurva;
+const correnteY = distanciaCentroX * forcaCurva;
+
+esporo.x += esporo.velocidadeX + correnteX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18;
+esporo.y += esporo.velocidadeY + correnteY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12;
 
     if (esporo.x < -20) esporo.x = canvas.width + 20;
     if (esporo.x > canvas.width + 20) esporo.x = -20;
