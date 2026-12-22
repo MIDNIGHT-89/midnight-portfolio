@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Esporos Dançantes</title>
+    <style>
+        body {
+            margin: 0;
+            background: #050807;
+            color: white;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        h1 {
+            position: fixed;
+            top: 20px;
+            left: 24px;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>ESPOROS DANÇANTES</h1>
+    <canvas id="tela"></canvas>
+
+    <script>
+        const canvas = document.getElementById("tela");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function pulsoCoracao(fase) {
+    const primeiraBatida = Math.exp(-((fase - 0.12) ** 2) / (2 * 0.035 ** 2));
+    const segundaBatida = 0.65 * Math.exp(-((fase - 0.32) ** 2) / (2 * 0.045 ** 2));
+    return Math.min(1, primeiraBatida + segundaBatida);
+}
+
+const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
+const esporos = [];
+
+for (let i = 0; i < 150; i++) {
+    esporos.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        raioBase: 1.5 + Math.random() * 3.5,
+        velocidadeX: -0.25 + Math.random() * 0.5,
+        velocidadeY: -0.35 + Math.random() * 0.5,
+        faseMovimento: Math.random() * Math.PI * 2,
+        apagaEAcende: Math.random() < 0.35,
+        duracaoBrilho: 6000 + Math.random() * 8000,
+        faseBrilho: Math.random() * Math.PI * 2,
+        cor: cores[Math.floor(Math.random() * cores.length)]
+    });
+}
+
+function desenhar(tempo) {
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+for (const esporo of esporos) {
+    esporo.x += esporo.velocidadeX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18;
+    esporo.y += esporo.velocidadeY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12;
+
+    if (esporo.x < -20) esporo.x = canvas.width + 20;
+    if (esporo.x > canvas.width + 20) esporo.x = -20;
+    if (esporo.y < -20) esporo.y = canvas.height + 20;
+    if (esporo.y > canvas.height + 20) esporo.y = -20;
+
+    const raio = esporo.raioBase;
+let alpha = 0.75;
+
+if (esporo.apagaEAcende) {
+    const brilho = (Math.sin((tempo / esporo.duracaoBrilho) * Math.PI * 2 + esporo.faseBrilho) + 1) / 2;
+    alpha = 0.08 + brilho * 0.67;
+}
+
+ctx.beginPath();
+ctx.arc(esporo.x, esporo.y, raio, 0, Math.PI * 2);
+ctx.fillStyle = esporo.cor;
+ctx.globalAlpha = alpha;
+ctx.shadowColor = esporo.cor;
+ctx.shadowBlur = 14;
+ctx.fill();
+}
+
+ctx.globalAlpha = 1;
+requestAnimationFrame(desenhar);
+}
+
+requestAnimationFrame(desenhar);
+    </script>
+</body>
+</html>
