@@ -7,8 +7,6 @@
         body {
             margin: 0;
             background: #000000;
-            color: white;
-            font-family: Arial, sans-serif;
             overflow: hidden;
         }
 
@@ -18,7 +16,6 @@
     </style>
 </head>
 <body>
-    
     <canvas id="tela"></canvas>
 
     <script>
@@ -27,112 +24,117 @@
 
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+
+        // Posição e velocidade do mouse, para ele virar corrente de ar.
         let mouseX = -9999;
-let mouseY = -9999;
-let ultimoMouseX = null;
-let ultimoMouseY = null;
-let mouseVelocidadeX = 0;
-let mouseVelocidadeY = 0;
+        let mouseY = -9999;
+        let ultimoMouseX = null;
+        let ultimoMouseY = null;
+        let mouseVelocidadeX = 0;
+        let mouseVelocidadeY = 0;
 
-window.addEventListener("mousemove", function (evento) {
-    if (ultimoMouseX !== null) {
-        mouseVelocidadeX = evento.clientX - ultimoMouseX;
-        mouseVelocidadeY = evento.clientY - ultimoMouseY;
-    }
+        window.addEventListener("mousemove", function (evento) {
+            if (ultimoMouseX !== null) {
+                mouseVelocidadeX = evento.clientX - ultimoMouseX;
+                mouseVelocidadeY = evento.clientY - ultimoMouseY;
+            }
 
-    mouseX = evento.clientX;
-    mouseY = evento.clientY;
-    ultimoMouseX = evento.clientX;
-    ultimoMouseY = evento.clientY;
-});
+            mouseX = evento.clientX;
+            mouseY = evento.clientY;
+            ultimoMouseX = evento.clientX;
+            ultimoMouseY = evento.clientY;
+        });
 
-        function pulsoCoracao(fase) {
-    const primeiraBatida = Math.exp(-((fase - 0.12) ** 2) / (2 * 0.035 ** 2));
-    const segundaBatida = 0.65 * Math.exp(-((fase - 0.32) ** 2) / (2 * 0.045 ** 2));
-    return Math.min(1, primeiraBatida + segundaBatida);
-}
+        const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
+        const esporos = [];
 
-const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
-const esporos = [];
-function posicaoPertoDasBordas(tamanho) {
-    const sorteio = Math.random() * 2 - 1;
-    const distancia = Math.sign(sorteio) * Math.pow(Math.abs(sorteio), 0.55);
-    return tamanho / 2 + distancia * tamanho / 2;
-}
+        // Faz mais esporos nascerem perto das bordas e dos cantos,
+        // deixando o centro da tela mais livre.
+        function posicaoPertoDasBordas(tamanho) {
+            const sorteio = Math.random() * 2 - 1;
+            const distancia = Math.sign(sorteio) * Math.pow(Math.abs(sorteio), 0.55);
+            return tamanho / 2 + distancia * tamanho / 2;
+        }
 
-for (let i = 0; i < 150; i++) {
-    esporos.push({
-        x: posicaoPertoDasBordas(canvas.width),
-        y: posicaoPertoDasBordas(canvas.height),
-        raioBase: 1.5 + Math.random() * 3.5,
-        profundidade: 0.25 + Math.random() * 0.75,
-        velocidadeX: -0.25 + Math.random() * 0.5,
-        velocidadeY: -0.35 + Math.random() * 0.5,
-        faseMovimento: Math.random() * Math.PI * 2,
-        apagaEAcende: Math.random() < 0.35,
-        duracaoBrilho: 6000 + Math.random() * 8000,
-        faseBrilho: Math.random() * Math.PI * 2,
-        cor: cores[Math.floor(Math.random() * cores.length)]
-    });
-}
+        for (let i = 0; i < 150; i++) {
+            esporos.push({
+                x: posicaoPertoDasBordas(canvas.width),
+                y: posicaoPertoDasBordas(canvas.height),
+                profundidade: 0.25 + Math.random() * 0.75,
+                velocidadeX: -0.25 + Math.random() * 0.5,
+                velocidadeY: -0.35 + Math.random() * 0.5,
+                faseMovimento: Math.random() * Math.PI * 2,
+                apagaEAcende: Math.random() < 0.35,
+                duracaoBrilho: 6000 + Math.random() * 8000,
+                faseBrilho: Math.random() * Math.PI * 2,
+                cor: cores[Math.floor(Math.random() * cores.length)]
+            });
+        }
 
-function desenhar(tempo) {
-    
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+        function desenhar(tempo) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-for (const esporo of esporos) {
-    const distanciaCentroX = (esporo.x - canvas.width / 2) / (canvas.width / 2);
-const distanciaCentroY = (esporo.y - canvas.height / 2) / (canvas.height / 2);
-const forcaCurva = Math.min(1, Math.hypot(distanciaCentroX, distanciaCentroY)) * 0.14;
-const correnteX = -distanciaCentroY * forcaCurva;
-const correnteY = distanciaCentroX * forcaCurva;
+            for (const esporo of esporos) {
+                // Corrente de ar suave: fraca no centro,
+                // mais forte perto das bordas e dos cantos.
+                const distanciaCentroX = (esporo.x - canvas.width / 2) / (canvas.width / 2);
+                const distanciaCentroY = (esporo.y - canvas.height / 2) / (canvas.height / 2);
+                const forcaCurva = Math.min(1, Math.hypot(distanciaCentroX, distanciaCentroY)) * 0.14;
+                const correnteX = -distanciaCentroY * forcaCurva;
+                const correnteY = distanciaCentroX * forcaCurva;
 
-const distanciaMouseX = esporo.x - mouseX;
-const distanciaMouseY = esporo.y - mouseY;
-const distanciaMouse = Math.hypot(distanciaMouseX, distanciaMouseY) || 1;
-const raioMouse = 160;
-let ventoMouseX = 0;
-let ventoMouseY = 0;
+                // Vento do mouse: empurra os esporos próximos
+                // e faz eles acompanharem um pouco o movimento.
+                const distanciaMouseX = esporo.x - mouseX;
+                const distanciaMouseY = esporo.y - mouseY;
+                const distanciaMouse = Math.hypot(distanciaMouseX, distanciaMouseY) || 1;
+                const raioMouse = 160;
+                let ventoMouseX = 0;
+                let ventoMouseY = 0;
 
-if (distanciaMouse < raioMouse) {
-    const forcaMouse = Math.pow(1 - distanciaMouse / raioMouse, 2);
-    ventoMouseX = (distanciaMouseX / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeX * forcaMouse * 0.015;
-    ventoMouseY = (distanciaMouseY / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeY * forcaMouse * 0.015;
-}
+                if (distanciaMouse < raioMouse) {
+                    const forcaMouse = Math.pow(1 - distanciaMouse / raioMouse, 2);
+                    ventoMouseX = (distanciaMouseX / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeX * forcaMouse * 0.015;
+                    ventoMouseY = (distanciaMouseY / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeY * forcaMouse * 0.015;
+                }
 
-const velocidadeProfundidade = 0.45 + esporo.profundidade * 0.75;
-esporo.x += (esporo.velocidadeX + correnteX + ventoMouseX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18) * velocidadeProfundidade;
-esporo.y += (esporo.velocidadeY + correnteY + ventoMouseY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12) * velocidadeProfundidade;
+                // Esporo perto da câmera se move mais rápido.
+                const velocidadeProfundidade = 0.45 + esporo.profundidade * 0.75;
+                esporo.x += (esporo.velocidadeX + correnteX + ventoMouseX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18) * velocidadeProfundidade;
+                esporo.y += (esporo.velocidadeY + correnteY + ventoMouseY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12) * velocidadeProfundidade;
 
-    if (esporo.x < -20) esporo.x = canvas.width + 20;
-    if (esporo.x > canvas.width + 20) esporo.x = -20;
-    if (esporo.y < -20) esporo.y = canvas.height + 20;
-    if (esporo.y > canvas.height + 20) esporo.y = -20;
+                // Quando sai de um lado da tela, volta pelo outro.
+                if (esporo.x < -20) esporo.x = canvas.width + 20;
+                if (esporo.x > canvas.width + 20) esporo.x = -20;
+                if (esporo.y < -20) esporo.y = canvas.height + 20;
+                if (esporo.y > canvas.height + 20) esporo.y = -20;
 
-    const raio = 0.8 + esporo.profundidade * 4.2;
-let alpha = 0.25 + esporo.profundidade * 0.55;
+                // Profundidade: perto fica maior e mais brilhante.
+                const raio = 0.8 + esporo.profundidade * 4.2;
+                let alpha = 0.25 + esporo.profundidade * 0.55;
 
-if (esporo.apagaEAcende) {
-    const brilho = (Math.sin((tempo / esporo.duracaoBrilho) * Math.PI * 2 + esporo.faseBrilho) + 1) / 2;
-    alpha = (0.08 + brilho * 0.67) * (0.35 + esporo.profundidade * 0.65);
-}
+                // Alguns esporos apagam e acendem bem devagar.
+                if (esporo.apagaEAcende) {
+                    const brilho = (Math.sin((tempo / esporo.duracaoBrilho) * Math.PI * 2 + esporo.faseBrilho) + 1) / 2;
+                    alpha = (0.08 + brilho * 0.67) * (0.35 + esporo.profundidade * 0.65);
+                }
 
-ctx.beginPath();
-ctx.arc(esporo.x, esporo.y, raio, 0, Math.PI * 2);
-ctx.fillStyle = esporo.cor;
-ctx.globalAlpha = alpha;
-ctx.shadowColor = esporo.cor;
-ctx.shadowBlur = 6 + esporo.profundidade * 22;
-ctx.fill();
-}
+                ctx.beginPath();
+                ctx.arc(esporo.x, esporo.y, raio, 0, Math.PI * 2);
+                ctx.fillStyle = esporo.cor;
+                ctx.globalAlpha = alpha;
+                ctx.shadowColor = esporo.cor;
+                ctx.shadowBlur = 6 + esporo.profundidade * 22;
+                ctx.fill();
+            }
 
-ctx.globalAlpha = 1;
-mouseVelocidadeX *= 0.85;
-mouseVelocidadeY *= 0.85;
-requestAnimationFrame(desenhar);
-}
+            ctx.globalAlpha = 1;
+            mouseVelocidadeX *= 0.85;
+            mouseVelocidadeY *= 0.85;
+            requestAnimationFrame(desenhar);
+        }
 
-requestAnimationFrame(desenhar);
+        requestAnimationFrame(desenhar);
     </script>
 </body>
 </html>
