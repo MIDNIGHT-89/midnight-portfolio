@@ -506,11 +506,235 @@
             margin: 22px auto 0;
             background: linear-gradient(to bottom, #235c66, transparent);
         }
+
+        #card-cafe {
+    position: absolute;
+    right: clamp(28px, 7vw, 110px);
+    top: 50%;
+    width: min(320px, 32vw);
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(243, 223, 189, 0.65);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(216, 54, 36, 0.88), rgba(143, 28, 18, 0.82));
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(18px);
+    color: #f3dfbd;
+    text-align: left;
+    cursor: pointer;
+    transform: translate(-115%, -42%) rotate(-2deg);
+    transition: transform 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
+}
+
+body.projetos-aberto #card-cafe {
+    transform: translate(-115%, -50%) rotate(-1deg);
+}
+
+body.projetos-aberto #card-cafe:hover {
+    transform: translate(-115%, -52%) rotate(0.6deg) scale(1.03);
+    border-color: #f3dfbd;
+    box-shadow: 0 44px 110px rgba(216, 54, 36, 0.38);
+}
+
+#card-cafe img {
+    display: block;
+    width: 100%;
+    height: min(38vh, 360px);
+    border-radius: 20px;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.card-cafe-texto {
+    display: block;
+    padding: 18px 6px 8px;
+}
+
+.card-cafe-texto span {
+    color: rgba(243, 223, 189, 0.78);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+}
+
+.card-cafe-texto strong {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(30px, 4vw, 48px);
+    letter-spacing: 0.04em;
+}
+
+.card-cafe-texto small {
+    display: block;
+    margin-top: 10px;
+    color: rgba(243, 223, 189, 0.82);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#fundo-cafe {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(circle at 82% 12%, rgba(243, 223, 189, 0.28), transparent 38%),
+        linear-gradient(145deg, #d83624 0%, #c52b1b 55%, #8f1c12 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s ease;
+}
+
+body.apresentacao-cafe {
+    height: auto;
+    min-height: 460vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+body.apresentacao-cafe #fundo-cafe {
+    opacity: 1;
+}
+
+body.apresentacao-cafe #fundo-coastal,
+body.apresentacao-cafe #nome-wrap,
+body.apresentacao-cafe #menu-flutuante,
+body.apresentacao-cafe #tela-projetos {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#voltar-projetos-cafe,
+.texto-cafe,
+#projeto-cafe,
+#lateral-cafe-esquerda,
+#lateral-cafe-direita {
+    display: none;
+}
+
+body.apresentacao-cafe #voltar-projetos-cafe,
+body.apresentacao-cafe .texto-cafe,
+body.apresentacao-cafe #projeto-cafe,
+body.apresentacao-cafe #lateral-cafe-esquerda,
+body.apresentacao-cafe #lateral-cafe-direita {
+    display: block;
+}
+
+#voltar-projetos-cafe {
+    position: fixed;
+    left: 28px;
+    top: 28px;
+    z-index: 6;
+    padding: 12px 18px;
+    border: 1px solid rgba(243, 223, 189, 0.65);
+    border-radius: 999px;
+    background: rgba(143, 28, 18, 0.42);
+    backdrop-filter: blur(14px);
+    color: #f3dfbd;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.texto-cafe {
+    position: fixed;
+    left: 50%;
+    top: 52%;
+    z-index: 2;
+    width: min(820px, 88vw);
+    max-height: 86vh;
+    overflow: hidden;
+    color: #f3dfbd;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -42%);
+}
+
+.texto-cafe span {
+    color: rgba(243, 223, 189, 0.82);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+}
+
+.texto-cafe h2 {
+    margin: 10px 0 18px;
+    font-size: clamp(38px, 6vw, 72px);
+    letter-spacing: 0.06em;
+}
+
+.texto-cafe p {
+    margin: 0 0 12px;
+    font-size: clamp(14px, 1.45vw, 18px);
+    line-height: 1.58;
+}
+
+#projeto-cafe {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: min(440px, 84vw);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -42%) scale(0.92) rotate(-1deg);
+}
+
+#projeto-cafe img {
+    display: block;
+    width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    box-shadow: 0 34px 90px rgba(60, 10, 5, 0.5);
+}
+
+.legenda-cafe {
+    margin-top: 18px;
+    color: #f3dfbd;
+    text-align: center;
+}
+
+.legenda-cafe span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+}
+
+.legenda-cafe p {
+    margin: 6px 0 0;
+    font-size: 16px;
+}
+
+#lateral-cafe-esquerda,
+#lateral-cafe-direita {
+    position: fixed;
+    top: 50%;
+    z-index: 2;
+    color: rgba(243, 223, 189, 0.88);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.34em;
+    writing-mode: vertical-rl;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#lateral-cafe-esquerda {
+    left: 34px;
+    transform: translateY(-50%) rotate(180deg);
+}
+
+#lateral-cafe-direita {
+    right: 34px;
+    transform: translateY(-50%);
+}
+
     </style>
 </head>
 <body>
     <!-- Fundo Coastal e canvas dos esporos -->
     <div id="fundo-coastal"></div>
+    <div id="fundo-cafe"></div>
     <canvas id="tela"></canvas>
 
     <!-- Nome principal -->
@@ -552,6 +776,16 @@
                 <small>Somewhere between dreams and sunshine.</small>
             </span>
         </button>
+
+<button id="card-cafe" type="button">
+    <img src="VIVA_O_CAFE.jpg" alt="Prévia da arte Viva o Café">
+    <span class="card-cafe-texto">
+        <span>POSTER — CAFÉ</span>
+        <strong>VIVA O CAFÉ</strong>
+        <small>A energia que move gigantes.</small>
+    </span>
+</button>
+
     </section>
 
     <!-- Apresentação completa do Coastal Dreams -->
@@ -575,6 +809,46 @@
     <aside id="lateral-esquerda">SOMEWHERE BETWEEN DREAMS AND SUNSHINE</aside>
     <aside id="lateral-direita">FIELD NOTES — 01.12.2026 — EDITION 1</aside>
 
+<button id="voltar-projetos-cafe" type="button">← Projetos</button>
+
+<section id="descricao-cafe" class="texto-cafe">
+    <span>「コーヒーで一日を始めよう」</span>
+    <h2>VIVA O CAFÉ</h2>
+    <p><em>Comece o dia com café.</em></p>
+    <p>Dizem que, em uma pequena cafeteria escondida em alguma rua movimentada de Tóquio, existe um gato que nunca deixa ninguém começar o dia sem uma boa xícara de café.</p>
+    <p>Conhecido por sua personalidade tranquila e seu amor pela bebida, ele se tornou o símbolo de um lugar onde o tempo parece passar mais devagar. Entre o aroma dos grãos recém-moídos e o movimento das ruas japonesas, nasceu uma filosofia simples: pequenos momentos também podem trazer grandes felicidades.</p>
+    <p>Inspirado na estética dos cartazes japoneses e em referências visuais encontradas no Pinterest, <strong>Viva o Café</strong> apresenta uma composição que mistura elementos da cultura visual japonesa com ilustração contemporânea e linguagem publicitária retrô.</p>
+    <p>A escolha do vermelho vibrante representa energia, intensidade e personalidade. Os tons de creme trazem equilíbrio e aconchego, enquanto os detalhes em rosa e marrom remetem aos grãos de café, à bebida e à delicadeza da ilustração.</p>
+    <p>O protagonista é um simpático gatinho segurando sua xícara, uma figura que faz referência visual ao universo do Maneki-neko, tradicional gato associado à sorte e à prosperidade no Japão.</p>
+    <p>Mais do que uma homenagem ao café, o projeto celebra os pequenos rituais cotidianos e a energia que uma simples xícara pode proporcionar.</p>
+    <p><strong>Viva o Café. A energia que move gigantes.</strong></p>
+</section>
+
+<section id="identidade-cafe" class="texto-cafe">
+    <span>IDENTIDADE VISUAL</span>
+    <h2>Direção de Arte</h2>
+    <p><strong>Paleta cromática</strong></p>
+    <p><strong>Vermelho:</strong> cor predominante, responsável por transmitir energia, intensidade e destaque visual.</p>
+    <p><strong>Creme:</strong> utilizado na ilustração e na tipografia para criar contraste e transmitir aconchego.</p>
+    <p><strong>Rosa suave:</strong> acrescenta delicadeza e funciona como elemento de equilíbrio na composição.</p>
+    <p><strong>Marrom escuro:</strong> reforça a conexão com o universo do café e proporciona profundidade aos elementos gráficos.</p>
+    <p><strong>Elementos gráficos</strong></p>
+    <p>A composição utiliza ilustrações de grãos de café, elementos decorativos e um personagem central de traços orgânicos. A tipografia em caixa alta reforça o caráter publicitário e cria uma hierarquia visual marcante.</p>
+    <p><strong>Referências estéticas</strong></p>
+    <p>Design de cartazes japoneses, ilustração retrô, cultura das cafeterias orientais e estética editorial contemporânea.</p>
+</section>
+
+<section id="projeto-cafe">
+    <img src="VIVA_O_CAFE.jpg" alt="Arte Viva o Café">
+    <div class="legenda-cafe">
+        <span>POSTER — CAFÉ</span>
+        <p>A energia que move gigantes.</p>
+    </div>
+</section>
+
+<aside id="lateral-cafe-esquerda">VIVA O CAFÉ — A ENERGIA QUE MOVE GIGANTES</aside>
+<aside id="lateral-cafe-direita">「コーヒーで一日を始めよう」</aside>
+
     <script>
         // =====================================================
         // 1. ELEMENTOS DA TELA
@@ -590,7 +864,14 @@
         const projetoCoastal = document.getElementById("projeto-coastal");
         const lateralEsquerda = document.getElementById("lateral-esquerda");
         const lateralDireita = document.getElementById("lateral-direita");
-
+        const cardCafe = document.getElementById("card-cafe");
+        const voltarProjetosCafe = document.getElementById("voltar-projetos-cafe");
+        const descricaoCafe = document.getElementById("descricao-cafe");
+        const identidadeCafe = document.getElementById("identidade-cafe");
+        const projetoCafe = document.getElementById("projeto-cafe");
+        const lateralCafeEsquerda = document.getElementById("lateral-cafe-esquerda");
+        const lateralCafeDireita = document.getElementById("lateral-cafe-direita");
+        let progressoCafe = 0;
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
@@ -646,6 +927,67 @@
             });
         }
 
+const graosCafe = [];
+
+for (let i = 0; i < 46; i++) {
+    graosCafe.push({
+        x: posicaoPertoDasBordas(canvas.width),
+        y: posicaoPertoDasBordas(canvas.height),
+        profundidade: 0.25 + Math.random() * 0.75,
+        velocidadeX: -0.22 + Math.random() * 0.44,
+        velocidadeY: -0.3 + Math.random() * 0.44,
+        faseMovimento: Math.random() * Math.PI * 2,
+        rotacao: Math.random() * Math.PI * 2,
+        velocidadeRotacao: -0.004 + Math.random() * 0.008,
+        cor: Math.random() < 0.72 ? "#e8a09a" : "#f3dfbd"
+    });
+}
+
+function desenharGraoCafe(grao, tempo) {
+    const velocidadeProfundidade = 0.45 + grao.profundidade * 0.75;
+    const distanciaMouseX = grao.x - mouseX;
+    const distanciaMouseY = grao.y - mouseY;
+    const distanciaMouse = Math.hypot(distanciaMouseX, distanciaMouseY) || 1;
+    let ventoX = 0;
+    let ventoY = 0;
+
+    if (distanciaMouse < 170) {
+        const forcaMouse = Math.pow(1 - distanciaMouse / 170, 2);
+        ventoX = (distanciaMouseX / distanciaMouse) * forcaMouse * 0.45 + mouseVelocidadeX * forcaMouse * 0.018;
+        ventoY = (distanciaMouseY / distanciaMouse) * forcaMouse * 0.45 + mouseVelocidadeY * forcaMouse * 0.018;
+    }
+
+    grao.x += (grao.velocidadeX + ventoX + Math.sin(tempo / 1900 + grao.faseMovimento) * 0.16) * velocidadeProfundidade;
+    grao.y += (grao.velocidadeY + ventoY + Math.cos(tempo / 2300 + grao.faseMovimento) * 0.11) * velocidadeProfundidade;
+    grao.rotacao += grao.velocidadeRotacao;
+
+    if (grao.x < -30) grao.x = canvas.width + 30;
+    if (grao.x > canvas.width + 30) grao.x = -30;
+    if (grao.y < -30) grao.y = canvas.height + 30;
+    if (grao.y > canvas.height + 30) grao.y = -30;
+
+    const largura = 7 + grao.profundidade * 13;
+    const altura = largura * 1.45;
+
+    ctx.save();
+    ctx.translate(grao.x, grao.y);
+    ctx.rotate(grao.rotacao);
+    ctx.globalAlpha = 0.28 + grao.profundidade * 0.5;
+    ctx.fillStyle = grao.cor;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, largura / 2, altura / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.55 + grao.profundidade * 0.35;
+    ctx.strokeStyle = "#8f1c12";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -altura / 2 + 2);
+    ctx.bezierCurveTo(-largura * 0.28, -altura * 0.18, largura * 0.28, altura * 0.18, 0, altura / 2 - 2);
+    ctx.stroke();
+    ctx.restore();
+}
+
         function trocarPaleta(paleta) {
             for (const esporo of esporos) {
                 esporo.cor = paleta[Math.floor(Math.random() * paleta.length)];
@@ -697,11 +1039,28 @@
             window.scrollTo(0, 0);
             progressoApresentacao = 0;
         });
+        cardCafe.addEventListener("click", function () {
+    document.body.classList.remove("projetos-aberto");
+    document.body.classList.add("apresentacao-cafe");
+    trocarPaleta(["#f3dfbd", "#e8a09a", "#ffffff", "#ffb347"]);
+    window.scrollTo(0, 0);
+    progressoCafe = 0;
+        });
+
+voltarProjetosCafe.addEventListener("click", function () {
+    document.body.classList.remove("apresentacao-cafe");
+    document.body.classList.add("projetos-aberto");
+    trocarPaleta(cores);
+    window.scrollTo(0, 0);
+    progressoCafe = 0;
+        });
 
         window.addEventListener("scroll", function () {
-            if (!document.body.classList.contains("apresentacao-coastal")) return;
+            if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
             const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
             progressoApresentacao = alturaRolavel > 0 ? window.scrollY / alturaRolavel : 0;
+            const alturaRolavelCafe = document.documentElement.scrollHeight - window.innerHeight;
+    progressoCafe = alturaRolavelCafe > 0 ? window.scrollY / alturaRolavelCafe : 0;
         });
 
         // =====================================================
@@ -771,6 +1130,11 @@
             }
 
             ctx.globalAlpha = 1;
+            if (document.body.classList.contains("apresentacao-cafe")) {
+    for (const grao of graosCafe) {
+        desenharGraoCafe(grao, tempo);
+    }
+}
             mouseVelocidadeX *= 0.85;
             mouseVelocidadeY *= 0.85;
 
@@ -792,6 +1156,22 @@
             projetoCoastal.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaProjeto) * 90}px)) scale(${0.92 + entradaProjeto * 0.08})`;
             lateralEsquerda.style.opacity = entradaProjeto * 0.85;
             lateralDireita.style.opacity = entradaProjeto * 0.85;
+
+            const entradaDescricaoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.08) / 0.16));
+const saidaDescricaoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.38) / 0.13));
+descricaoCafe.style.opacity = entradaDescricaoCafe * (1 - saidaDescricaoCafe);
+descricaoCafe.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaDescricaoCafe) * 70 - saidaDescricaoCafe * 70}px))`;
+
+const entradaIdentidadeCafe = Math.max(0, Math.min(1, (progressoCafe - 0.55) / 0.16));
+const saidaIdentidadeCafe = Math.max(0, Math.min(1, (progressoCafe - 0.78) / 0.1));
+identidadeCafe.style.opacity = entradaIdentidadeCafe * (1 - saidaIdentidadeCafe);
+identidadeCafe.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaIdentidadeCafe) * 70 - saidaIdentidadeCafe * 70}px))`;
+
+const entradaProjetoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.86) / 0.14));
+projetoCafe.style.opacity = entradaProjetoCafe;
+projetoCafe.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaProjetoCafe) * 90}px)) scale(${0.92 + entradaProjetoCafe * 0.08}) rotate(${-1 + entradaProjetoCafe}deg)`;
+lateralCafeEsquerda.style.opacity = entradaProjetoCafe * 0.9;
+lateralCafeDireita.style.opacity = entradaProjetoCafe * 0.9;
 
             requestAnimationFrame(desenhar);
         }
