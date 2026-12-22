@@ -27,6 +27,24 @@
 
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+        let mouseX = -9999;
+let mouseY = -9999;
+let ultimoMouseX = null;
+let ultimoMouseY = null;
+let mouseVelocidadeX = 0;
+let mouseVelocidadeY = 0;
+
+window.addEventListener("mousemove", function (evento) {
+    if (ultimoMouseX !== null) {
+        mouseVelocidadeX = evento.clientX - ultimoMouseX;
+        mouseVelocidadeY = evento.clientY - ultimoMouseY;
+    }
+
+    mouseX = evento.clientX;
+    mouseY = evento.clientY;
+    ultimoMouseX = evento.clientX;
+    ultimoMouseY = evento.clientY;
+});
 
         function pulsoCoracao(fase) {
     const primeiraBatida = Math.exp(-((fase - 0.12) ** 2) / (2 * 0.035 ** 2));
@@ -69,9 +87,22 @@ const forcaCurva = Math.min(1, Math.hypot(distanciaCentroX, distanciaCentroY)) *
 const correnteX = -distanciaCentroY * forcaCurva;
 const correnteY = distanciaCentroX * forcaCurva;
 
+const distanciaMouseX = esporo.x - mouseX;
+const distanciaMouseY = esporo.y - mouseY;
+const distanciaMouse = Math.hypot(distanciaMouseX, distanciaMouseY) || 1;
+const raioMouse = 160;
+let ventoMouseX = 0;
+let ventoMouseY = 0;
+
+if (distanciaMouse < raioMouse) {
+    const forcaMouse = Math.pow(1 - distanciaMouse / raioMouse, 2);
+    ventoMouseX = (distanciaMouseX / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeX * forcaMouse * 0.015;
+    ventoMouseY = (distanciaMouseY / distanciaMouse) * forcaMouse * 0.35 + mouseVelocidadeY * forcaMouse * 0.015;
+}
+
 const velocidadeProfundidade = 0.45 + esporo.profundidade * 0.75;
-esporo.x += (esporo.velocidadeX + correnteX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18) * velocidadeProfundidade;
-esporo.y += (esporo.velocidadeY + correnteY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12) * velocidadeProfundidade;
+esporo.x += (esporo.velocidadeX + correnteX + ventoMouseX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18) * velocidadeProfundidade;
+esporo.y += (esporo.velocidadeY + correnteY + ventoMouseY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12) * velocidadeProfundidade;
 
     if (esporo.x < -20) esporo.x = canvas.width + 20;
     if (esporo.x > canvas.width + 20) esporo.x = -20;
@@ -96,6 +127,8 @@ ctx.fill();
 }
 
 ctx.globalAlpha = 1;
+mouseVelocidadeX *= 0.85;
+mouseVelocidadeY *= 0.85;
 requestAnimationFrame(desenhar);
 }
 
