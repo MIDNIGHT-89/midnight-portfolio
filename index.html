@@ -6,18 +6,10 @@
     <style>
         body {
             margin: 0;
-            background: #050807;
+            background: #000000;
             color: white;
             font-family: Arial, sans-serif;
             overflow: hidden;
-        }
-
-        h1 {
-            position: fixed;
-            top: 20px;
-            left: 24px;
-            font-size: 20px;
-            letter-spacing: 2px;
         }
 
         canvas {
@@ -26,7 +18,7 @@
     </style>
 </head>
 <body>
-    <h1>ESPOROS DANÇANTES</h1>
+    
     <canvas id="tela"></canvas>
 
     <script>
@@ -55,6 +47,7 @@ for (let i = 0; i < 150; i++) {
         x: posicaoPertoDasBordas(canvas.width),
         y: posicaoPertoDasBordas(canvas.height),
         raioBase: 1.5 + Math.random() * 3.5,
+        profundidade: 0.25 + Math.random() * 0.75,
         velocidadeX: -0.25 + Math.random() * 0.5,
         velocidadeY: -0.35 + Math.random() * 0.5,
         faseMovimento: Math.random() * Math.PI * 2,
@@ -76,20 +69,21 @@ const forcaCurva = Math.min(1, Math.hypot(distanciaCentroX, distanciaCentroY)) *
 const correnteX = -distanciaCentroY * forcaCurva;
 const correnteY = distanciaCentroX * forcaCurva;
 
-esporo.x += esporo.velocidadeX + correnteX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18;
-esporo.y += esporo.velocidadeY + correnteY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12;
+const velocidadeProfundidade = 0.45 + esporo.profundidade * 0.75;
+esporo.x += (esporo.velocidadeX + correnteX + Math.sin(tempo / 1800 + esporo.faseMovimento) * 0.18) * velocidadeProfundidade;
+esporo.y += (esporo.velocidadeY + correnteY + Math.cos(tempo / 2200 + esporo.faseMovimento) * 0.12) * velocidadeProfundidade;
 
     if (esporo.x < -20) esporo.x = canvas.width + 20;
     if (esporo.x > canvas.width + 20) esporo.x = -20;
     if (esporo.y < -20) esporo.y = canvas.height + 20;
     if (esporo.y > canvas.height + 20) esporo.y = -20;
 
-    const raio = esporo.raioBase;
-let alpha = 0.75;
+    const raio = 0.8 + esporo.profundidade * 4.2;
+let alpha = 0.25 + esporo.profundidade * 0.55;
 
 if (esporo.apagaEAcende) {
     const brilho = (Math.sin((tempo / esporo.duracaoBrilho) * Math.PI * 2 + esporo.faseBrilho) + 1) / 2;
-    alpha = 0.08 + brilho * 0.67;
+    alpha = (0.08 + brilho * 0.67) * (0.35 + esporo.profundidade * 0.65);
 }
 
 ctx.beginPath();
@@ -97,7 +91,7 @@ ctx.arc(esporo.x, esporo.y, raio, 0, Math.PI * 2);
 ctx.fillStyle = esporo.cor;
 ctx.globalAlpha = alpha;
 ctx.shadowColor = esporo.cor;
-ctx.shadowBlur = 14;
+ctx.shadowBlur = 6 + esporo.profundidade * 22;
 ctx.fill();
 }
 
