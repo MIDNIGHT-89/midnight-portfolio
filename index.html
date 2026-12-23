@@ -1345,6 +1345,29 @@ body.projetos-aberto #card-coastal {
     backdrop-filter: none;
 }
 
+/* Textos do Cafe mais confortaveis no celular */
+.texto-cafe {
+    width: min(560px, 94vw);
+    max-height: none;
+    overflow: visible;
+    padding: 22px 18px;
+}
+
+.texto-cafe h2 {
+    font-size: clamp(30px, 9vw, 42px);
+}
+
+.texto-cafe p {
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+/* No celular, apresentacao nao rola: desliza e troca de cena */
+body.apresentacao-coastal,
+body.apresentacao-cafe {
+    overflow: hidden;
+}
+
 }
     
 /* Remove o contorno azul ao tocar no celular */
@@ -1896,6 +1919,54 @@ voltarProjetosCafe.addEventListener("click", function () {
         top: alturaRolavel * proximaParada,
         behavior: "smooth"
     });
+
+// No celular, deslizar o dedo troca de cena, sem scroll.
+let toqueInicioY = null;
+
+window.addEventListener("touchstart", function (evento) {
+    if (!ehCelular) return;
+    if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
+    toqueInicioY = evento.touches[0].clientY;
+}, { passive: true });
+
+window.addEventListener("touchmove", function (evento) {
+    if (!ehCelular) return;
+    if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
+    evento.preventDefault();
+}, { passive: false });
+
+window.addEventListener("touchend", function (evento) {
+    if (!ehCelular || toqueInicioY === null) return;
+    if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
+
+    const toqueFimY = evento.changedTouches[0].clientY;
+    const deslize = toqueInicioY - toqueFimY;
+    toqueInicioY = null;
+
+    if (Math.abs(deslize) < 45) return;
+
+    pausarDescidaAutomatica();
+
+    const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
+    const progressoAtual = alturaRolavel > 0 ? window.scrollY / alturaRolavel : 0;
+    const paradas = paradasDaApresentacao();
+
+    let destino = null;
+    if (deslize > 0) {
+        destino = paradas.find(function (parada) { return parada > progressoAtual + 0.03; });
+    } else {
+        const anteriores = paradas.filter(function (parada) { return parada < progressoAtual - 0.03; });
+        destino = anteriores[anteriores.length - 1];
+    }
+
+    if (destino === undefined || destino === null) return;
+
+    window.scrollTo({
+        top: alturaRolavel * destino,
+        behavior: "smooth"
+    });
+}, { passive: true });
+
 });
 
         window.addEventListener("scroll", function () {
