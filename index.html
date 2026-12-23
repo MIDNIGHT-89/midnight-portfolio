@@ -837,6 +837,169 @@ body.apresentacao-cafe #linhas-cafe {
     height: 132px;
 }
 
+#tela-sobre {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+}
+
+body.sobre-aberto #tela-sobre {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.sobre-aberto #fundo-coastal,
+body.sobre-aberto #nome-wrap,
+body.sobre-aberto #menu-flutuante {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#voltar-menu-sobre {
+    position: absolute;
+    left: 28px;
+    top: 28px;
+    z-index: 5;
+    padding: 12px 18px;
+    border: 1px solid rgba(183, 255, 106, 0.55);
+    border-radius: 999px;
+    background: rgba(183, 255, 106, 0.08);
+    color: #d8ff8a;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.sobre-conteudo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) minmax(420px, 720px);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+    width: min(1240px, 92vw);
+    transform: translate(-50%, -50%);
+}
+
+.sobre-foto-wrap {
+    position: relative;
+    transform: rotate(-1.4deg);
+}
+
+.sobre-foto-wrap img {
+    display: block;
+    width: 100%;
+    max-height: 76vh;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 28px;
+    object-fit: cover;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.55);
+}
+
+.sobre-foto-wrap span {
+    position: absolute;
+    left: 22px;
+    bottom: 20px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.34em;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+
+.sobre-texto {
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 34px 40px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(16px);
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.sobre-etiqueta {
+    color: #b7ff6a;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.34em;
+}
+
+.sobre-texto h2 {
+    margin: 12px 0 24px;
+    color: #ffffff;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    text-shadow: 0 0 30px rgba(183, 255, 106, 0.24);
+}
+
+.sobre-texto p {
+    margin: 0 0 16px;
+    font-size: clamp(15px, 1.35vw, 18px);
+    line-height: 1.68;
+}
+
+.sobre-texto {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(183, 255, 106, 0.55) transparent;
+}
+
+.sobre-texto::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sobre-texto::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sobre-texto::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(183, 255, 106, 0.45);
+}
+
+.sobre-janelas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 30px;
+}
+
+.sobre-janelas button {
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+    color: #ffffff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+}
+
+.sobre-janelas button:hover {
+    transform: translateY(-6px) rotate(-0.5deg);
+    border-color: rgba(183, 255, 106, 0.65);
+    background: linear-gradient(145deg, rgba(183, 255, 106, 0.18), rgba(255, 255, 255, 0.06));
+}
+
+.sobre-janelas strong {
+    display: block;
+    font-size: 20px;
+}
+
+.sobre-janelas small {
+    display: block;
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 14px;
+}
+
     </style>
 </head>
 <body>
@@ -966,6 +1129,61 @@ body.apresentacao-cafe #linhas-cafe {
     <span class="linha-cafe linha-cafe-base"></span>
 </div>
 
+<section id="tela-sobre" aria-label="Sobre mim">
+    <button id="voltar-menu-sobre" type="button">← Voltar</button>
+
+    <div class="sobre-conteudo">
+        <div class="sobre-foto-wrap">
+            <img src="sobre-mim.jpg" alt="Foto de Weiler Mineis">
+            <span>MIDNIGHT</span>
+        </div>
+
+        <div class="sobre-texto">
+            <span class="sobre-etiqueta">SOBRE MIM</span>
+            <h2>Weiler Mineis</h2>
+
+            <p>Se eu tivesse que me definir em poucas palavras, provavelmente teria dificuldade. Gosto de muita coisa diferente e dificilmente consigo ficar interessado em apenas um assunto por muito tempo. Minha curiosidade sempre acaba me levando para algum lugar novo.</p>
+
+            <p>Gosto de tecnologia, programação e de experimentar com código. Acho fascinante a possibilidade de pegar uma ideia que existe apenas na cabeça e transformá-la em algo real, seja um projeto digital, uma experiência interativa ou alguma invenção que começou com um simples “e se eu tentasse isso?”.</p>
+
+            <p>Também tenho um lado bastante ligado à literatura. Gosto de escrever livros, contos e histórias, criar personagens, imaginar cenários e desenvolver universos inteiros. Às vezes, uma ideia que começa como um pequeno pensamento acaba se transformando em uma história que me acompanha por dias.</p>
+
+            <p>No universo visual, me divirto explorando a arte digital e o design gráfico, experimentando composições, cores e diferentes estilos para dar vida às minhas ideias.</p>
+
+            <p>Fora das telas e dos livros, também gosto bastante de Educação Física e musculação. Tenho interesse em entender melhor o funcionamento do corpo humano, os processos de desenvolvimento muscular e tudo o que envolve treinamento físico. Afinal, não é só a mente que precisa de novos desafios, né?</p>
+
+            <p>Também gosto de filosofia, história, civilizações, culturas diferentes e conversas que começam com uma pergunta simples e terminam em uma discussão sobre o sentido da existência. Sou aquele tipo de pessoa que pode começar falando sobre um assunto e, quando percebe, já está em outro completamente diferente.</p>
+
+            <p>Este site nasceu justamente dessa mistura de interesses. Quero reunir aqui meus projetos, experiências, ideias, escritos e experimentações. Não como uma coleção de trabalhos prontos, mas como um registro daquilo que gosto de fazer, aprender e descobrir.</p>
+
+            <p>Ainda tenho muita coisa para explorar, muitas histórias para escrever e muitas ideias para tirar do papel. E, sinceramente, acho que essa é uma das partes mais interessantes de tudo isso.</p>
+        
+        <nav class="sobre-janelas">
+    <button id="sobre-arte-digital" type="button">
+        <strong>Arte digital</strong>
+        <small>Ver projetos</small>
+    </button>
+
+    <button class="sobre-janela-em-breve" type="button">
+        <strong>Design gráfico</strong>
+        <small>Em breve</small>
+    </button>
+
+    <button class="sobre-janela-em-breve" type="button">
+        <strong>Experimentos com código</strong>
+        <small>Em breve</small>
+    </button>
+
+    <button class="sobre-janela-em-breve" type="button">
+        <strong>Projetos de Ed. Física</strong>
+        <small>Em breve</small>
+    </button>
+</nav>
+        
+        </div>
+    </div>
+</section>
+
     <script>
         // =====================================================
         // 1. ELEMENTOS DA TELA
@@ -974,6 +1192,9 @@ body.apresentacao-cafe #linhas-cafe {
         const ctx = canvas.getContext("2d");
         const nomeWrap = document.getElementById("nome-wrap");
         const abrirProjetos = document.getElementById("abrir-projetos");
+        const abrirSobre = document.getElementById("abrir-sobre");
+        const voltarMenuSobre = document.getElementById("voltar-menu-sobre");
+        const sobreArteDigital = document.getElementById("sobre-arte-digital");
         const voltarMenu = document.getElementById("voltar-menu");
         const cardCoastal = document.getElementById("card-coastal");
         const voltarProjetos = document.getElementById("voltar-projetos");
@@ -1185,6 +1406,22 @@ function desenharGraoCafe(grao, tempo) {
         });
 
         abrirProjetos.addEventListener("click", function () {
+            document.body.classList.add("projetos-aberto");
+            trocarPaleta(cores);
+        });
+
+        abrirSobre.addEventListener("click", function () {
+            document.body.classList.add("sobre-aberto");
+            trocarPaleta(cores);
+        });
+
+        voltarMenuSobre.addEventListener("click", function () {
+            document.body.classList.remove("sobre-aberto");
+            trocarPaleta(coresCoastal);
+        });
+
+        sobreArteDigital.addEventListener("click", function () {
+            document.body.classList.remove("sobre-aberto");
             document.body.classList.add("projetos-aberto");
             trocarPaleta(cores);
         });
