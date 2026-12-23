@@ -577,8 +577,9 @@ body.projetos-aberto #card-cafe:hover {
     inset: 0;
     z-index: 0;
     background:
-        radial-gradient(circle at 82% 12%, rgba(243, 223, 189, 0.28), transparent 38%),
-        linear-gradient(145deg, #d83624 0%, #c52b1b 55%, #8f1c12 100%);
+    radial-gradient(circle at 82% 12%, rgba(243, 223, 189, 0.18), transparent 38%),
+    radial-gradient(circle at center, transparent 0%, rgba(60, 10, 5, 0.28) 100%),
+    linear-gradient(145deg, #a52a1c 0%, #8f2115 55%, #64150d 100%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 1.4s ease;
@@ -638,7 +639,7 @@ body.apresentacao-cafe #lateral-cafe-direita {
 .texto-cafe {
     position: fixed;
     left: 50%;
-    top: 52%;
+    top: 50%;
     z-index: 2;
     width: min(820px, 88vw);
     max-height: 86vh;
@@ -647,7 +648,13 @@ body.apresentacao-cafe #lateral-cafe-direita {
     text-align: center;
     opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, -42%);
+    transform: translate(-50%, -50%);
+    padding: 34px 42px;
+border: 1px solid rgba(243, 223, 189, 0.22);
+border-radius: 28px;
+background: rgba(80, 16, 9, 0.34);
+box-shadow: 0 30px 80px rgba(60, 10, 5, 0.32);
+backdrop-filter: blur(10px);
 }
 
 .texto-cafe span {
@@ -727,6 +734,107 @@ body.apresentacao-cafe #lateral-cafe-direita {
 #lateral-cafe-direita {
     right: 34px;
     transform: translateY(-50%);
+}
+
+#seta-descer {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 6;
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(14px);
+    color: #ffffff;
+    font-size: 28px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.35s ease, background 0.35s ease;
+    animation: seta-pulando 1.8s ease-in-out infinite;
+}
+
+body.apresentacao-coastal #seta-descer,
+body.apresentacao-cafe #seta-descer {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.apresentacao-coastal #seta-descer {
+    border-color: rgba(35, 92, 102, 0.55);
+    background: rgba(255, 255, 255, 0.38);
+    color: #235c66;
+}
+
+body.apresentacao-cafe #seta-descer {
+    border-color: rgba(243, 223, 189, 0.7);
+    background: rgba(143, 28, 18, 0.42);
+    color: #f3dfbd;
+}
+
+#seta-descer:hover {
+    transform: scale(1.08);
+}
+
+@keyframes seta-pulando {
+    0%, 100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 8px;
+    }
+}
+
+#linhas-cafe {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+}
+
+body.apresentacao-cafe #linhas-cafe {
+    opacity: 1;
+}
+
+.linha-cafe {
+    position: absolute;
+    display: block;
+    background: #2b1a12;
+    box-shadow: 0 10px 28px rgba(60, 10, 5, 0.28);
+}
+
+.linha-cafe-topo {
+    top: 0;
+    right: 18%;
+    width: 18px;
+    height: 118px;
+}
+
+.linha-cafe-esquerda {
+    left: 0;
+    top: 38%;
+    width: min(360px, 28vw);
+    height: 16px;
+}
+
+.linha-cafe-direita {
+    right: 0;
+    top: 66%;
+    width: min(300px, 24vw);
+    height: 14px;
+}
+
+.linha-cafe-base {
+    left: 8%;
+    bottom: 0;
+    width: 16px;
+    height: 132px;
 }
 
     </style>
@@ -849,6 +957,15 @@ body.apresentacao-cafe #lateral-cafe-direita {
 <aside id="lateral-cafe-esquerda">VIVA O CAFÉ — A ENERGIA QUE MOVE GIGANTES</aside>
 <aside id="lateral-cafe-direita">「コーヒーで一日を始めよう」</aside>
 
+<button id="seta-descer" type="button" aria-label="Descer para a próxima parte">↓</button>
+
+<div id="linhas-cafe" aria-hidden="true">
+    <span class="linha-cafe linha-cafe-topo"></span>
+    <span class="linha-cafe linha-cafe-esquerda"></span>
+    <span class="linha-cafe linha-cafe-direita"></span>
+    <span class="linha-cafe linha-cafe-base"></span>
+</div>
+
     <script>
         // =====================================================
         // 1. ELEMENTOS DA TELA
@@ -866,6 +983,61 @@ body.apresentacao-cafe #lateral-cafe-direita {
         const lateralDireita = document.getElementById("lateral-direita");
         const cardCafe = document.getElementById("card-cafe");
         const voltarProjetosCafe = document.getElementById("voltar-projetos-cafe");
+        const setaDescer = document.getElementById("seta-descer");
+        let descidaAutomaticaAtiva = false;
+let pausaDescidaAte = 0;
+let ultimaParadaAutomatica = -1;
+
+function paradasDaApresentacao() {
+    return document.body.classList.contains("apresentacao-cafe")
+        ? [0.28, 0.68, 0.98]
+        : [0.3, 0.95];
+}
+
+function iniciarDescidaAutomatica() {
+    descidaAutomaticaAtiva = true;
+    ultimaParadaAutomatica = -1;
+    pausaDescidaAte = Date.now() + 1800;
+}
+
+function pararDescidaAutomatica() {
+    descidaAutomaticaAtiva = false;
+}
+
+function pausarDescidaAutomatica() {
+    pausaDescidaAte = Date.now() + 8000;
+}
+
+window.addEventListener("wheel", pausarDescidaAutomatica, { passive: true });
+window.addEventListener("touchstart", pausarDescidaAutomatica, { passive: true });
+window.addEventListener("keydown", pausarDescidaAutomatica);
+
+setInterval(function () {
+    if (!descidaAutomaticaAtiva) return;
+    if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
+    if (Date.now() < pausaDescidaAte) return;
+
+    const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
+    if (alturaRolavel <= 0) return;
+
+    const progressoAtual = window.scrollY / alturaRolavel;
+    const paradas = paradasDaApresentacao();
+    const proximaParada = paradas.find(function (parada) {
+        return parada > progressoAtual + 0.03;
+    });
+
+    if (!proximaParada) {
+        pararDescidaAutomatica();
+        return;
+    }
+
+    window.scrollTo({
+        top: alturaRolavel * proximaParada,
+        behavior: "smooth"
+    });
+
+    pausaDescidaAte = Date.now() + 8000;
+}, 500);
         const descricaoCafe = document.getElementById("descricao-cafe");
         const identidadeCafe = document.getElementById("identidade-cafe");
         const projetoCafe = document.getElementById("projeto-cafe");
@@ -1024,16 +1196,19 @@ function desenharGraoCafe(grao, tempo) {
 
         let progressoApresentacao = 0;
 
+
         cardCoastal.addEventListener("click", function () {
             document.body.classList.remove("projetos-aberto");
             document.body.classList.add("apresentacao-coastal");
             trocarPaleta(coresCoastal);
             window.scrollTo(0, 0);
             progressoApresentacao = 0;
+            iniciarDescidaAutomatica();
         });
 
         voltarProjetos.addEventListener("click", function () {
             document.body.classList.remove("apresentacao-coastal");
+            pararDescidaAutomatica();
             document.body.classList.add("projetos-aberto");
             trocarPaleta(cores);
             window.scrollTo(0, 0);
@@ -1045,15 +1220,34 @@ function desenharGraoCafe(grao, tempo) {
     trocarPaleta(["#f3dfbd", "#e8a09a", "#ffffff", "#ffb347"]);
     window.scrollTo(0, 0);
     progressoCafe = 0;
+    iniciarDescidaAutomatica();
         });
 
 voltarProjetosCafe.addEventListener("click", function () {
     document.body.classList.remove("apresentacao-cafe");
+    pararDescidaAutomatica();
     document.body.classList.add("projetos-aberto");
     trocarPaleta(cores);
     window.scrollTo(0, 0);
     progressoCafe = 0;
         });
+
+    setaDescer.addEventListener("click", function () {
+    const alturaRolavel = document.documentElement.scrollHeight - window.innerHeight;
+    const progressoAtual = alturaRolavel > 0 ? window.scrollY / alturaRolavel : 0;
+    const paradas = document.body.classList.contains("apresentacao-cafe")
+        ? [0.28, 0.68, 0.98]
+        : [0.3, 0.95];
+        pausarDescidaAutomatica();
+    const proximaParada = paradas.find(function (parada) {
+        return parada > progressoAtual + 0.03;
+    }) || 0.98;
+
+    window.scrollTo({
+        top: alturaRolavel * proximaParada,
+        behavior: "smooth"
+    });
+});
 
         window.addEventListener("scroll", function () {
             if (!document.body.classList.contains("apresentacao-coastal") && !document.body.classList.contains("apresentacao-cafe")) return;
@@ -1160,12 +1354,12 @@ voltarProjetosCafe.addEventListener("click", function () {
             const entradaDescricaoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.08) / 0.16));
 const saidaDescricaoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.38) / 0.13));
 descricaoCafe.style.opacity = entradaDescricaoCafe * (1 - saidaDescricaoCafe);
-descricaoCafe.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaDescricaoCafe) * 70 - saidaDescricaoCafe * 70}px))`;
+descricaoCafe.style.transform = `translate(-50%, calc(-50% + ${(1 - entradaDescricaoCafe) * 70 - saidaDescricaoCafe * 70}px))`;
 
 const entradaIdentidadeCafe = Math.max(0, Math.min(1, (progressoCafe - 0.55) / 0.16));
 const saidaIdentidadeCafe = Math.max(0, Math.min(1, (progressoCafe - 0.78) / 0.1));
 identidadeCafe.style.opacity = entradaIdentidadeCafe * (1 - saidaIdentidadeCafe);
-identidadeCafe.style.transform = `translate(-50%, calc(-42% + ${(1 - entradaIdentidadeCafe) * 70 - saidaIdentidadeCafe * 70}px))`;
+identidadeCafe.style.transform = `translate(-50%, calc(-50% + ${(1 - entradaIdentidadeCafe) * 70 - saidaIdentidadeCafe * 70}px))`;
 
 const entradaProjetoCafe = Math.max(0, Math.min(1, (progressoCafe - 0.86) / 0.14));
 projetoCafe.style.opacity = entradaProjetoCafe;
