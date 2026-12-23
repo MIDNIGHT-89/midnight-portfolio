@@ -1334,6 +1334,17 @@ body.projetos-aberto #card-coastal {
     right: 18px;
     bottom: 18px;
 }
+
+/* Desempenho: sem vidro fosco no celular */
+.janela-flutuante,
+#card-coastal,
+#card-cafe,
+.sobre-texto,
+.texto-cafe,
+.experimento-card {
+    backdrop-filter: none;
+}
+
 }
     
 /* Remove o contorno azul ao tocar no celular */
@@ -1683,6 +1694,8 @@ setInterval(function () {
         const cores = ["#b7ff6a", "#d8ff8a", "#ffb347", "#fff3b0"];
         const coresCoastal = ["#17444d", "#235c66", "#8a5a2b", "#b7793f", "#3f7d84"];
         const esporos = [];
+        const ehCelular = window.matchMedia("(max-width: 760px)").matches;
+        const quantidadeEsporos = ehCelular ? 70 : 150;
 
         // Faz mais esporos nascerem perto das bordas e dos cantos,
         // deixando o centro da tela mais livre.
@@ -1692,7 +1705,7 @@ setInterval(function () {
             return tamanho / 2 + distancia * tamanho / 2;
         }
 
-        for (let i = 0; i < 150; i++) {
+        for (let i = 0; i < quantidadeEsporos; i++) {
             esporos.push({
                 x: posicaoPertoDasBordas(canvas.width),
                 y: posicaoPertoDasBordas(canvas.height),
@@ -1955,7 +1968,7 @@ voltarProjetosCafe.addEventListener("click", function () {
                 ctx.fillStyle = esporo.cor;
                 ctx.globalAlpha = alpha;
                 ctx.shadowColor = esporo.cor;
-                ctx.shadowBlur = 6 + esporo.profundidade * 22;
+                ctx.shadowBlur = ehCelular ? 4 : 6 + esporo.profundidade * 22;
                 ctx.fill();
             }
 
