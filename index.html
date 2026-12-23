@@ -1000,6 +1000,48 @@ body.sobre-aberto #menu-flutuante {
     font-size: 14px;
 }
 
+    .sobre-gmail {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(183, 255, 106, 0.45);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(183, 255, 106, 0.14), rgba(255, 255, 255, 0.05));
+    color: #ffffff;
+    text-decoration: none;
+    transition: transform 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+}
+
+.sobre-gmail:hover {
+    transform: translateY(-5px);
+    border-color: rgba(183, 255, 106, 0.8);
+    background: linear-gradient(145deg, rgba(183, 255, 106, 0.22), rgba(255, 255, 255, 0.07));
+}
+
+.sobre-gmail span {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(183, 255, 106, 0.18);
+    color: #d8ff8a;
+    font-size: 20px;
+}
+
+.sobre-gmail strong {
+    font-size: 18px;
+    letter-spacing: 0.02em;
+}
+
+.sobre-gmail small {
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 14px;
+}
+    
     </style>
 </head>
 <body>
@@ -1179,6 +1221,12 @@ body.sobre-aberto #menu-flutuante {
         <small>Em breve</small>
     </button>
 </nav>
+
+<a class="sobre-gmail" href="mailto:weilermineis@gmail.com?subject=Contato%20pelo%20site%20MIDNIGHT">
+    <span>✉</span>
+    <strong>weilermineis@gmail.com</strong>
+    <small>Enviar e-mail</small>
+</a>
         
         </div>
     </div>
