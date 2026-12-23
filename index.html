@@ -1042,6 +1042,120 @@ body.sobre-aberto #menu-flutuante {
     font-size: 14px;
 }
     
+    #tela-experimentos {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(183, 255, 106, 0.55) transparent;
+}
+
+body.experimentos-aberto #tela-experimentos {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.experimentos-aberto #fundo-coastal,
+body.experimentos-aberto #nome-wrap,
+body.experimentos-aberto #menu-flutuante,
+body.experimentos-aberto #tela-sobre {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#voltar-sobre-experimentos {
+    position: fixed;
+    left: 28px;
+    top: 28px;
+    z-index: 5;
+    padding: 12px 18px;
+    border: 1px solid rgba(183, 255, 106, 0.55);
+    border-radius: 999px;
+    background: rgba(183, 255, 106, 0.08);
+    color: #d8ff8a;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.experimentos-conteudo {
+    width: min(1120px, 92vw);
+    margin: 0 auto;
+    padding: 110px 0 80px;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.experimentos-etiqueta {
+    color: #b7ff6a;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.34em;
+}
+
+.experimentos-conteudo h2 {
+    margin: 14px 0 28px;
+    color: #ffffff;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 0.95;
+    text-shadow: 0 0 30px rgba(183, 255, 106, 0.24);
+}
+
+.experimentos-abertura {
+    max-width: 820px;
+    font-size: clamp(16px, 1.5vw, 20px);
+    line-height: 1.7;
+}
+
+.experimento-card {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    margin-top: 56px;
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(16px);
+}
+
+.experimento-card img {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+}
+
+.experimento-card span {
+    color: #ffb347;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+}
+
+.experimento-card h3 {
+    margin: 12px 0 6px;
+    color: #ffffff;
+    font-size: clamp(34px, 4vw, 56px);
+    line-height: 1;
+}
+
+.experimento-card > div > strong {
+    color: #d8ff8a;
+    font-size: 18px;
+}
+
+.experimento-card p {
+    font-size: clamp(15px, 1.35vw, 18px);
+    line-height: 1.68;
+}
+    
     </style>
 </head>
 <body>
@@ -1211,9 +1325,9 @@ body.sobre-aberto #menu-flutuante {
         <small>Em breve</small>
     </button>
 
-    <button class="sobre-janela-em-breve" type="button">
+    <button id="sobre-experimentos" type="button">
         <strong>Experimentos com código</strong>
-        <small>Em breve</small>
+        <small>Ver experimentos</small>
     </button>
 
     <button class="sobre-janela-em-breve" type="button">
@@ -1232,6 +1346,39 @@ body.sobre-aberto #menu-flutuante {
     </div>
 </section>
 
+    <section id="tela-experimentos" aria-label="Experimentos com código">
+    <button id="voltar-sobre-experimentos" type="button">← Voltar</button>
+
+    <div class="experimentos-conteudo">
+        <span class="experimentos-etiqueta">EXPERIMENTOS COM CÓDIGO</span>
+        <h2>Aprender construindo</h2>
+
+        <div class="experimentos-abertura">
+            <p>Minha relação com a programação começou durante minha passagem pelo curso de Engenharia de Software na UniGoiás, onde cheguei a concluir o primeiro período. Na época, decidi seguir outro caminho e experimentar uma área diferente, deixando a programação um pouco de lado.</p>
+
+            <p>Mas, como algumas curiosidades nunca desaparecem completamente, depois de um tempo voltei a sentir vontade de programar. Aos poucos, comecei a redescobrir o interesse por código, desenvolvimento e pela possibilidade de transformar ideias em projetos reais.</p>
+
+            <p>Hoje, encaro a programação como mais uma forma de explorar minha criatividade, aprender e experimentar.</p>
+        </div>
+
+        <article class="experimento-card">
+            <img src="fazedor-de-arquivo.png" alt="Painel do Fazedor de Arquivo">
+
+            <div>
+                <span>AUTOMAÇÃO — POWERSHELL</span>
+                <h3>Fazedor de Arquivo</h3>
+                <strong>Minha primeira automação</strong>
+
+                <p>No meu trabalho, cada arte nova precisava de uma pasta criada à mão, com número sequencial, nome em caixa alta sem acento, modelo do vendedor copiado e renomeado. Era o tipo de tarefa que eu fazia dezenas de vezes, sempre do mesmo jeito.</p>
+
+                <p>Com a ajuda da Liz, minha parceira de código, eu transformei esse processo no <strong>Fazedor de Arquivo</strong>: um painel que cria a pasta no padrão certo, copia o arquivo-modelo do vendedor, registra tudo no histórico e já abre a arte no CorelDRAW.</p>
+
+                <p>O que começou como um arquivinho preto de terminal virou um painel completo, com categorias, busca no histórico, contador de artes do dia e resumo por vendedor. Foi meu primeiro programa — e a prova de que eu conseguia construir as ferramentas que eu imaginava.</p>
+            </div>
+        </article>
+    </div>
+</section>
+    
     <script>
         // =====================================================
         // 1. ELEMENTOS DA TELA
@@ -1243,6 +1390,8 @@ body.sobre-aberto #menu-flutuante {
         const abrirSobre = document.getElementById("abrir-sobre");
         const voltarMenuSobre = document.getElementById("voltar-menu-sobre");
         const sobreArteDigital = document.getElementById("sobre-arte-digital");
+        const abrirExperimentos = document.getElementById("sobre-experimentos");
+        const voltarSobreExperimentos = document.getElementById("voltar-sobre-experimentos");
         const voltarMenu = document.getElementById("voltar-menu");
         const cardCoastal = document.getElementById("card-coastal");
         const voltarProjetos = document.getElementById("voltar-projetos");
@@ -1473,6 +1622,18 @@ function desenharGraoCafe(grao, tempo) {
             document.body.classList.add("projetos-aberto");
             trocarPaleta(cores);
         });
+
+        abrirExperimentos.addEventListener("click", function () {
+    document.body.classList.remove("sobre-aberto");
+    document.body.classList.add("experimentos-aberto");
+    trocarPaleta(cores);
+});
+
+voltarSobreExperimentos.addEventListener("click", function () {
+    document.body.classList.remove("experimentos-aberto");
+    document.body.classList.add("sobre-aberto");
+    trocarPaleta(cores);
+});
 
         voltarMenu.addEventListener("click", function () {
             document.body.classList.remove("projetos-aberto");
